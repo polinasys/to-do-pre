@@ -1,5 +1,4 @@
-
-let items = [
+const items = [
   "Сделать проектную работу",
   "Полить цветы",
   "Пройти туториал по Реакту",
@@ -22,8 +21,6 @@ function loadTasks() {
   return items;
 }
 
-
-
 function createItem(item) {
   const template = document.getElementById("to-do__item-template");
   const clone = template.content.querySelector(".to-do__item").cloneNode(true);
@@ -37,8 +34,8 @@ function createItem(item) {
   deleteButton.addEventListener("click", function () {
     clone.remove();
 
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    const tasks = getTasksFromDOM();
+    saveTasks(tasks);
   });
 
   duplicateButton.addEventListener("click", function () {
@@ -47,8 +44,8 @@ function createItem(item) {
 
     listElement.prepend(newItem);
 
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    const tasks = getTasksFromDOM();
+    saveTasks(tasks);
   });
 
   editButton.addEventListener("click", function () {
@@ -59,14 +56,12 @@ function createItem(item) {
   textElement.addEventListener("blur", function () {
     textElement.setAttribute("contenteditable", "false");
 
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    const tasks = getTasksFromDOM();
+    saveTasks(tasks);
   });
 
   return clone;
 }
-
-
 
 function getTasksFromDOM() {
   const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
@@ -83,23 +78,28 @@ function saveTasks(tasks) {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-items = loadTasks();
+const savedItems = loadTasks();
 
-items.forEach((item) => {
+savedItems.forEach((item) => {
   const taskElement = createItem(item);
   listElement.append(taskElement);
 });
 
+
 formElement.addEventListener("submit", function (evt) {
   evt.preventDefault();
 
-  const item = inputElement.value;
-  const newItem = createItem(item);
+  const item = inputElement.value.trim();
 
+  if (!item) {
+    return;
+  }
+
+  const newItem = createItem(item);
   listElement.prepend(newItem);
 
-  items = getTasksFromDOM();
-  saveTasks(items);
+  const tasks = getTasksFromDOM();
+  saveTasks(tasks);
 
   inputElement.value = "";
 });
